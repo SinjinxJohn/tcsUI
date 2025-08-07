@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background-color: #f4f4f4;
+        }
+
+        .header {
+            background-color: #333;
+            color: white;
+            padding: 15px 20px;
+            text-align: center;
+        }
+
+        .navbar {
+            background-color: #444;
+            overflow: hidden;
+            /* Clear floats */
+        }
+
+        .navbar ul {
+            list-style-type: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            /* Makes the list items display in a row */
+            justify-content: center;
+            /* Centers the navigation items */
+        }
+
+        .navbar li a {
+            display: block;
+            color: white;
+            text-align: center;
+            padding: 14px 20px;
+            text-decoration: none;
+            transition: background-color 0.3s;
+        }
+
+        .navbar li a:hover {
+            background-color: #555;
+        }
+
+        .content-area {
+            padding: 20px;
+            background-color: white;
+            margin: 20px auto;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            width: 80%;
+            /* Adjust as needed */
+            max-width: 900px;
+            /* Optional: limit max width */
+        }
+
+        .content-section {
+            display: none;
+            /* Hidden by default */
+        }
+
+        .content-section.active {
+            display: block;
+            margin: 20px;
+            /* Shown when active */
+        }
+
+        /* General Form Styling (reused from previous examples, ensure these are present) */
+.content-area form {
+    padding: 20px;
+    background-color: #f9f9f9;
+    border-radius: 8px;
+    box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.05); /* subtle inner shadow */
+}
+
+.form-group {
+    margin: 15px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+    color: #555;
+}
+
+/* Input Field Styling (reused/adjusted for all input types) */
+input[type="text"],
+input[type="tel"],
+input[type="number"],
+input[type="date"],
+select { /* Apply to selects as well */
+    width: calc(100% - 22px); /* Account for padding and border */
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box; /* Include padding and border in the element's total width and height */
+    font-size: 16px;
+    line-height: 1.5;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    background-color: white; /* Ensures consistent background */
+}
+
+/* Focus State for Input and Select */
+input[type="text"]:focus,
+input[type="tel"]:focus,
+input[type="number"]:focus,
+input[type="date"]:focus,
+select:focus {
+    border-color: #007bff;
+    outline: none;
+    box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
+}
+
+/* Dropdown specific styling (already partially provided, adding to it) */
+select {
+    -webkit-appearance: none; /* Remove default browser styling for dropdowns */
+    -moz-appearance: none;
+    appearance: none;
+    background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23007bff%22%20d%3D%22M287%2069.4a17.6%2017.6%200%200%200-25.7-1.1L146.2%20174.4%2031.5%2068.3a17.6%2017.6%200%200%200-25.7%201.1c-13.7%2012.7-13.7%2033.4%200%2046.1l117%20117c13.7%2012.7%2035.9%2012.7%2049.5%200l117-117c13.7-12.7%2013.7-33.5%200-46.2z%22%2F%3E%3C%2Fsvg%3E');
+    /* Custom arrow */
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 12px;
+    padding-right: 30px; /* Make space for the custom arrow */
+}
+
+
+/* Error text styling (reusable for all forms) */
+small.error-text {
+    display: block;
+    color: red;
+    font-size: 0.8em;
+    margin-top: 5px;
+}
+
+/* Submit Button Styling for Create Insurance Policy */
+#createInsuranceForm button[type="submit"] {
+    background-color: #28a745; /* Green color for creation/success */
+    color: white;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 18px;
+    width: auto; /* Button size adjusts to content */
+    margin-top: 20px;
+    transition: background-color 0.3s ease;
+}
+
+#createInsuranceForm button[type="submit"]:hover {
+    background-color: #218838; /* Darker green on hover */
+}
+
+
+/* Toast Notification Styling (already provided in your HTML's style tag, but good to have here if using a separate file) */
+.toast-notification {
+    visibility: hidden; /* Hidden by default */
+    min-width: 250px;
+    background-color: #333;
+    color: #fff;
+    text-align: center;
+    border-radius: 8px;
+    padding: 16px;
+    position: fixed;
+    z-index: 1000; /* Ensure it's above other content */
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 30px; /* Position at the bottom of the screen */
+    font-size: 17px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    opacity: 0;
+    transition: opacity 0.5s, bottom 0.5s;
+}
+
+.toast-notification.show {
+    visibility: visible;
+    opacity: 1;
+    bottom: 50px; /* Moves up slightly when shown */
+}
+
+/* Specific toast types (optional, for different messages like success/error) */
+.toast-notification.success {
+    background-color: #28a745; /* Green for success */
+}
+
+.toast-notification.error {
+    background-color: #dc3545; /* Red for error */
+}
+
+/* Style the message span within the toast */
+#toastNotification #toastMessage {
+    display: block; /* Ensure it takes full width if needed */
+}
+
+
+       
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>UnderWriter Page</h1>
+    </div>
+
+    <nav class="navbar">
+        <ul>
+            <li><a href="#" data-content="underwriterRegistration">Create Insurance</a></li>
+
+        </ul>
+    </nav>
+    <div id="create-insurance" class="content-section active">
+        <h2>Create a new Insurance</h2>
+        <form id="createInsuranceForm">
+            <div class="form-group">
+                <label for="vehicleNo">Vehicle No:</label>
+                <input type="text" id="vehicleNo" name="vehicleNo" maxlength="10"
+                    placeholder="Enter Vehicle Number (max 10 chars)" required>
+            </div>
+
+            <div class="form-group">
+                <label for="vehicleType">Vehicle Type:</label>
+                <select id="vehicleType" name="vehicleType" required>
+                    <option value="">Select Vehicle Type</option>
+                    <option value="2-wheeler">2-wheeler</option>
+                    <option value="4-wheeler">4-wheeler</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="customerName">Customer Name:</label>
+                <input type="text" id="customerName" name="customerName" maxlength="50"
+                    placeholder="Enter Customer Name (max 50 chars)" required>
+            </div>
+
+            <div class="form-group">
+                <label for="engineNo">Engine No:</label>
+                <input type="text" id="engineNo" name="engineNo" placeholder="Enter Engine Number" required>
+                <small id="engineNoHelp" class="error-text"></small>
+            </div>
+
+            <div class="form-group">
+                <label for="chasisNo">Chasis No:</label>
+                <input type="text" id="chasisNo" name="chasisNo" placeholder="Enter Chasis Number" required>
+                <small id="chasisNoHelp" class="error-text"></small>
+            </div>
+
+            <div class="form-group">
+                <label for="phoneNo">Phone No:</label>
+                <input type="tel" id="phoneNo" name="phoneNo" pattern="[0-9]{10}"
+                    placeholder="Enter 10-digit Phone Number" required>
+                <small id="phoneNoHelp" class="error-text"></small>
+            </div>
+
+            <div class="form-group">
+                <label for="premiumAmnt">Premium Amount:</label>
+                <input type="number" id="premiumAmnt" name="premiumAmnt" min="0" step="0.01"
+                    placeholder="Enter Premium Amount" required>
+            </div>
+
+            <div class="form-group">
+                <label for="insuranceType">Insurance Type:</label>
+                <select id="insuranceType" name="insuranceType" required>
+                    <option value="">Select Insurance Type</option>
+                    <option value="full">Full Insurance</option>
+                    <option value="thirdParty">Third Party</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="fromDate">From Date:</label>
+                <input type="date" id="fromDate" name="fromDate" required>
+            </div>
+
+            <div class="form-group">
+                <label for="toDate">To Date:</label>
+                <input type="date" id="toDate" name="toDate" required>
+            </div>
+
+            <div class="form-group">
+                <label for="underwriterIdPolicy">Underwriter ID:</label>
+                <input type="text" id="underwriterIdPolicy" name="underwriterIdPolicy"
+                    placeholder="Enter Underwriter ID" required>
+            </div>
+
+            <button type="submit">Create Insurance Policy</button>
+        </form>
+    </div>
+
+    <!-- Toast Notification Container (Hidden by default) -->
+    <div id="toastNotification" class="toast-notification">
+        <span id="toastMessage"></span>
+    </div>
+    </div>
+
+    <script src="underwriter_script.js"></script> <!-- Link to your JavaScript file -->
+</body>
+
+</html>
